@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?">
+    <title>Non-oriented Lookat | Chris Carvelli</title>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="">
+    <link href="/css/main.min.css" rel="stylesheet">
+</head>
+<body>
+<header>
+    <nav>
+        <span><a href="/" class="title_card">chris@cph-laptop ~ ></a></span>
+        <span><a href="/posts.htm" class="navlink" >Posts</a></span>
+    </nav>
+</header><div class="content"><main class="main"><h1>Non-oriented Lookat</h1>
+<p>Useful when we want to have an object pointing in the direction of a vector, but we don’t care about orientation.</p>
+<p>It’s important to note that this is not just a potential optimization. Not having an <code>up</code> vector means that we don’t have to worry about degenerate cases where <code>up</code> and <code>dir</code> are aligned.</p>
+<p>The classic use case (and the reason I put this together</p>
+ is to compute the world matrix of debug rays and gizmo arms. Using <code>lookAt</code> to draw force applications and basis vectors is annoying and error-prone, all to draw entities that don’t have an orientation anyway.<p><pre class="code_block"><code class="code_block">glm::mat4 rotate_towards(glm::vec3 dir) {
+    dir = glm::normalize(dir);
+
+    glm::vec3 u = glm::vec3(0, dir.z, dir.y);   // basis vector right
+    glm::vec3 w = glm::cross(dir, u);           // basis vector up
+    glm::mat4 mtx = glm::mat4(0.0f);
+    mtx[0] = glm::vec4(u, 0.0f);
+    mtx[1] = glm::vec4(w, 0.0f);
+    mtx[2] = glm::vec4(dir, 0.0f);              // dir is, by definition,
+                                                // our forward vector
+    mtx[3][3] = 1.0f;
+    
+    return mtx;
+}
+
+// bake in translation
+glm::mat4 rotate_towards(glm::vec3 pos, glm::vec3 dir) {
+    dir = glm::normalize(dir);
+
+    glm::vec3 u = glm::vec3(0, dir.z, dir.y);
+    glm::vec3 w = glm::cross(dir, u);
+    glm::mat4 mtx = glm::mat4(0.0f);
+    mtx[0] = glm::vec4(u, 0.0f);
+    mtx[1] = glm::vec4(w, 0.0f);
+    mtx[2] = glm::vec4(dir, 0.0f);
+    mtx[3] = glm::vec4(pos, 1.0f);
+    
+    return mtx;
+}
+
+// bake in scale
+glm::mat4 rotate_towards(glm::vec3 pos, glm::vec3 dir, float length) {
+    dir = dir = glm::normalize(dir) * length;
+
+    glm::vec3 u = glm::vec3(0, dir.z, dir.y);
+    glm::vec3 w = glm::cross(dir, u);
+    glm::mat4 mtx = glm::mat4(0.0f);
+    mtx[0] = glm::vec4(u, 0.0f);
+    mtx[1] = glm::vec4(w, 0.0f);
+    mtx[2] = glm::vec4(dir, 0.0f);
+    mtx[3] = glm::vec4(pos, 1.0f);
+    
+    return mtx;
+}
+</code></pre>
+ </p>
+</main></div><footer class="footer">
+<div size="12px">(2025) Made with ☕ and ❤️ by Chris Carvelli</div>
+<div size="12px">
+    <img style="vertical-align: middle" width="24px" alt="noai" title="noai" src="/images/noai.png">Content, style and tools made with my own, clumsy hands
+    <img style="vertical-align: middle" width="24px" alt="noai" title="noai" src="/images/noai.png"></div>
+</footer>
+</body>
+</html>
