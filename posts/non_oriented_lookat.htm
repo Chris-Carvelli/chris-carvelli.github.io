@@ -18,9 +18,7 @@
 <p>Useful when we want to have an object pointing in the direction of a vector, but we don’t care about orientation.</p>
 <p>It’s important to note that this is not just a potential optimization. Not having an <code>up</code> vector means that we don’t have to worry about degenerate cases where <code>up</code> and <code>dir</code> are aligned.</p>
 <p>The classic use case (and the reason I put this together) is to compute the world matrix of debug rays and gizmo arms. Using <code>lookAt</code> to draw force applications and basis vectors is annoying and error-prone, all to draw entities that don’t have an orientation anyway.</p>
-
-
-<pre class="code_block"><code class="code_block">glm::mat4 rotate_towards(glm::vec3 dir) {
+<p><pre class="code_block"><code class="code_block">glm::mat4 rotate_towards(glm::vec3 dir) {
     dir = glm::normalize(dir);
 
     glm::vec3 u = glm::vec3(0, dir.z, dir.y);   // basis vector right
@@ -65,7 +63,9 @@ glm::mat4 rotate_towards(glm::vec3 pos, glm::vec3 dir, float length) {
     return mtx;
 }
 </code></pre>
-</main></div><footer class="footer">
+ </p>
+</main></div><div style="height:48px"></div>
+<footer class="footer">
 <div size="12px">(2025) Made with ☕ and ❤️ by Chris Carvelli</div>
 <div size="12px">
     <img style="vertical-align: middle" width="24px" alt="noai" title="noai" src="/images/noai.png">Content, style and tools made with my own, clumsy hands
