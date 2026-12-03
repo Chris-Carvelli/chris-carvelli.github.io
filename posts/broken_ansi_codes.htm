@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?">
+    <title>ANSI escape code on Windows | Chris Carvelli</title>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="">
+    <link href="/css/main.min.css" rel="stylesheet">
+</head>
+<body>
+<header>
+    <nav>
+        <span><a href="/" class="title_card">chris@cph-laptop ~ ></a></span>
+        <span><a href="/posts.htm" class="navlink" >Posts</a></span>
+    </nav>
+</header><div class="content"><main class="main"><h1>ANSI escape codes on Windows</h1>
+<p><table>     <tr>         <td><img alt="Execution of a small test program printing a few ANSI escape codes in Git Bash. Works as intended" src="/images/ansi_codes_gitbash.webp"></td>         <td><img alt="Same program as before, but executed in a Sublimetext emulated terminal. Text is not colored, ANSI codes are printed verbatim instead" src="/images/ansi_codes_sublime.webp"></td>     </tr> </table></p>
+<p>I recently noticed that the fancy colored logger I use for my personal projects was not working some Windows, but only with some kinds of terminals. After some testing and a little bit of research, turns our it's a relatively common problem for emulated terminals. Some of the first solutions that come out online is "just call <code>system("")</code> at the beginning of your program". Technically this works, simple and convenient, but that doesn't explain what the problem is, nor how it's solved.</p>
+<p>Digging a little bit further, looks like windows has a different internal handling of standard input and outputs, called <a href="https://learn.microsoft.com/en-us/windows/console/console-modes">Console Modes</a>. These controls how bytes read and written to input and output buffers are interpreted. The key here is that the console mode is associated <i>with the environment we are running in</i>, not with our program. Git bash, powershell and other terminals set the console mode themselves to behaves old school, most emulated terminals don't. I think it might be because ANSI escape codes are deprecated, in favor of something called Virtual Terminal Sequences, but that's a rabbit hole for another time.</p>
+<p>Setting the console mode ourselves using <a href="https://learn.microsoft.com/en-us/windows/console/setconsolemode">SetConsoleMode</a> is pretty straightforward, but there is one last interesting bit of info in the Console Modes MSDN page that I never saw mentioned in online forums discussing this problem: > we recommend that all command-line applications should capture the initial console mode at startup and attempt to restore it when exiting to ensure minimal impact on other command-line applications attached to the same console.</p>
+
+<p><pre class="code_block"><code class="code_block">#include &lt;stdio.h&gt;
+#include &lt;windows.h&gt;
+#include &lt;winbase.h&gt;    // STD_OUTPUT_HANDLE
+#include &lt;processenv.h&gt; // GetStdHandle()
+#include &lt;consoleapi.h&gt; // GetConsoleMode(), SetConsoleMode(),
+                        // ENABLE_PROCESSED_OUTPUT, ENABLE_VIRTUAL_TERMINAL_PROCESSING
+
+const char* ANSI_RED      = "\033[0;31m";
+const char* ANSI_GREEN    = "\033[0;32m";
+const char* ANSI_BRED     = "\033[01;31m";
+const char* ANSI_BGREEN   = "\033[01;32m";
+const char* ANSI_NORMAL   = "\033[0m";
+
+#define PRINT_COLOR(color) printf("%s%s%s\n", color, #color, ANSI_NORMAL)
+
+int main(void)
+{
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD dwMode;
+    GetConsoleMode(hOut, &dwMode);
+    SetConsoleMode(
+        hOut,
+        dwMode|ENABLE_PROCESSED_OUTPUT|ENABLE_VIRTUAL_TERMINAL_PROCESSING
+    );
+
+    PRINT_COLOR(ANSI_BRED);
+    PRINT_COLOR(ANSI_BGREEN);
+    PRINT_COLOR(ANSI_RED);
+    PRINT_COLOR(ANSI_GREEN);
+
+    // not sure how many applications care to be well behaved,
+    // but we can at least try
+    SetConsoleMode(hOut, dwMode);
+
+    return 0;
+}
+</code></pre>
+<br>
+  <div style="text-align: center;"><img style="margin: auto;" alt="test program executed in an emulated terminal, show correctly colored code" src="/images/ansi_codes_fixed.webp"></div>
+</main></div><div style="height:48px"></div>
+<footer class="footer">
+<div size="12px">(2025) Made with ☕ and ❤️ by Chris Carvelli</div>
+<div size="12px"><i>Content, style and tools made with my own, clumsy hands</i></div>
+</footer>
+</body>
+</html>
