@@ -14,7 +14,8 @@
         <span><a href="/" class="title_card">chris@cph-laptop ~ ></a></span>
         <span><a href="/posts.htm" class="navlink" >Posts</a></span>
     </nav>
-</header><div class="content"><main class="main"><h1>Non-oriented LookAt</h1>
+</header>
+<main class="main"><h1>Non-oriented LookAt</h1>
 <p>Useful when we want to have an object pointing in the direction of a vector, but we don’t care about orientation.</p>
 <p>It’s important to note that this is not just a potential optimization. Not having an <code>up</code> vector means that we don’t have to worry about degenerate cases where <code>up</code> and <code>dir</code> are aligned.</p>
 <p>The classic use case (and the reason I put this together) is to compute the world matrix of debug rays and gizmo arms. Using <code>lookAt</code> to draw force applications and basis vectors is annoying and error-prone, all to draw entities that don’t have an orientation anyway.</p>
@@ -64,7 +65,8 @@ glm::mat4 rotate_towards(glm::vec3 pos, glm::vec3 dir, float length) {
 }
 </code></pre>
  </p>
-</main></div><div style="height:48px"></div>
+</main>
+<div style="height:48px"></div>
 <div style="height:48px"></div>
 <footer class="footer">
 <div size="12px">(2025) Made with ☕ and ❤️ by Chris Carvelli</div>
